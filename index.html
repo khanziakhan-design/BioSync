@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioSync Analytics - Medical Report Analyzer & Chat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        wellness: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- PDF.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbars */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Animation keyframes */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        .pulse-ring-effect {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- Medical Cross Logo Icon -->
+                <div class="bg-gradient-to-tr from-medical-600 to-wellness-500 p-2.5 rounded-xl text-white shadow-md shadow-medical-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold bg-gradient-to-r from-medical-800 to-wellness-600 bg-clip-text text-transparent">BioSync</span>
+                    <span class="text-xs block text-slate-400 font-semibold tracking-wider uppercase">Clinical AI Analyzer & Chat</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    Gemini 2.5 Flash Integrated
+                </span>
+                <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
+                    🔒 Integrated Key Active
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Left Column: Input Panel -->
+        <section class="w-full lg:w-[45%] flex flex-col space-y-6">
+            
+            <!-- Dashboard Info Banner -->
+            <div class="bg-gradient-to-r from-slate-900 to-medical-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-medical-700 rounded-full blur-3xl opacity-20"></div>
+                <div class="absolute -right-5 -top-5 w-24 h-24 bg-wellness-500 rounded-full blur-2xl opacity-10"></div>
+                
+                <h1 class="text-2xl font-bold mb-2">Instant Clinical Insights</h1>
+                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                    Upload medical documents (PDF / Text) or paste medical lab reports to run a deep anatomical analysis and start an interactive conversation.
+                </p>
+                <div class="flex flex-wrap gap-2 text-xs text-slate-300 font-medium">
+                    <span class="bg-white/10 px-2.5 py-1 rounded-md">📂 PDF & TXT Import</span>
+                    <span class="bg-white/10 px-2.5 py-1 rounded-md">💬 Chat with Documents</span>
+                    <span class="bg-white/10 px-2.5 py-1 rounded-md">⚡ Instant Summary</span>
+                </div>
+            </div>
+
+            <!-- Configuration Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-medical-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                        Security & Credentials
+                    </h2>
+                    <span class="text-xs text-emerald-600 font-bold">Key Configured</span>
+                </div>
+
+                <!-- API Key Input -->
+                <div>
+                    <label for="apiKey" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex justify-between items-center">
+                        Gemini API Key
+                        <span class="text-slate-400 lowercase font-normal italic">Pre-populated</span>
+                    </label>
+                    <div class="relative rounded-xl shadow-sm">
+                        <input 
+                            type="password" 
+                            id="apiKey" 
+                            placeholder="AIzaSy..." 
+                            class="block w-full px-4 py-3 rounded-xl border border-emerald-300 bg-emerald-50/50 text-emerald-850 focus:outline-none focus:ring-2 focus:ring-medical-600 focus:border-transparent text-sm font-mono tracking-wider transition-all placeholder:text-slate-300 placeholder:font-sans"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Submission Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex-grow flex flex-col space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-medical-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Report Import & Controls
+                    </h2>
+                </div>
+
+                <!-- File Uploader Area -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Upload Medical PDF / Document</label>
+                    <div 
+                        id="dropZone"
+                        class="border-2 border-dashed border-slate-200 hover:border-medical-600 rounded-xl p-5 text-center cursor-pointer transition-all bg-slate-50 hover:bg-medical-50/30 flex flex-col items-center"
+                        onclick="document.getElementById('fileInput').click()"
+                    >
+                        <svg class="w-8 h-8 text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        <p class="text-xs font-semibold text-slate-600 mb-1">Click to upload or drag & drop</p>
+                        <p class="text-[10px] text-slate-400">PDF, TXT up to 10MB</p>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            class="hidden" 
+                            accept=".pdf,.txt" 
+                            onchange="handleFileSelect(event)"
+                        />
+                    </div>
+                    <!-- Uploaded File Badge Info -->
+                    <div id="fileUploadBadge" class="hidden mt-3 bg-medical-50 border border-medical-200 rounded-xl px-3 py-2 flex items-center justify-between">
+                        <span class="text-xs text-medical-800 font-semibold flex items-center gap-1.5 truncate max-w-[80%]">
+                            <svg class="w-4 h-4 text-medical-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span id="uploadedFileName" class="truncate">report.pdf</span>
+                        </span>
+                        <button onclick="clearUploadedFile()" class="text-slate-400 hover:text-red-500 text-xs font-semibold">Clear</button>
+                    </div>
+                </div>
+
+                <!-- Presets / Quick Load Samples -->
+                <div>
+                    <span class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Or load sample baseline metrics</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="loadPreset('cbc')" class="px-3 py-2 text-xs font-semibold bg-slate-50 hover:bg-medical-50 border border-slate-200 hover:border-medical-200 rounded-xl transition-all text-slate-600 hover:text-medical-700 text-left truncate">
+                            🩸 Hematology Panel
+                        </button>
+                        <button type="button" onclick="loadPreset('lipid')" class="px-3 py-2 text-xs font-semibold bg-slate-50 hover:bg-medical-50 border border-slate-200 hover:border-medical-200 rounded-xl transition-all text-slate-600 hover:text-medical-700 text-left truncate">
+                            🥑 Lipid & Metabolic
+                        </button>
+                        <button type="button" onclick="loadPreset('thyroid')" class="px-3 py-2 text-xs font-semibold bg-slate-50 hover:bg-medical-50 border border-slate-200 hover:border-medical-200 rounded-xl transition-all text-slate-600 hover:text-medical-700 text-left truncate">
+                            🦋 Thyroid & Hormones
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textarea -->
+                <div class="flex-grow flex flex-col">
+                    <label for="medicalReport" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                        Raw Text Content (Extracted automatically from files)
+                    </label>
+                    <textarea 
+                        id="medicalReport" 
+                        class="flex-grow w-full min-h-[160px] p-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-medical-600 focus:border-transparent text-xs text-slate-700 custom-scrollbar resize-none leading-relaxed transition-all placeholder:text-slate-300" 
+                        placeholder="Paste blood tests, medical writeups directly, or rely on the PDF uploader above..."
+                    ></textarea>
+                </div>
+
+                <!-- Action Button -->
+                <button 
+                    id="analyzeBtn" 
+                    onclick="analyzeMedicalData()" 
+                    class="w-full bg-gradient-to-r from-medical-700 to-medical-600 hover:from-medical-800 hover:to-medical-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-medical-100 focus:outline-none focus:ring-2 focus:ring-medical-600 focus:ring-offset-2 transform hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                    Analyze Clinical Data
+                </button>
+
+                <!-- Medical Disclaimer Footer -->
+                <div class="bg-amber-50 border border-amber-200/60 rounded-xl p-3 text-[11px] text-amber-800 leading-normal flex items-start gap-2">
+                    <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <span><strong>Educational Disclaimer:</strong> This portal parses medical logs to recommend optimal behavioral strategies. Always validate insights with a physician before modifying medication/health plans.</span>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- Right Column: Interactive Tabbed Output & Chat Display -->
+        <section class="w-full lg:w-[55%] flex flex-col min-h-[600px]">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 flex-grow flex flex-col overflow-hidden">
+                
+                <!-- Output Header & Tab Bar -->
+                <div class="bg-slate-50 border-b border-slate-200 px-6 pt-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-300" id="statusIndicator"></span>
+                            <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Clinical Workspace</h2>
+                        </div>
+                        <div class="text-xs text-slate-400" id="reportTimestamp">Ready for input</div>
+                    </div>
+                    
+                    <!-- Workspace Tabs -->
+                    <div class="flex gap-4">
+                        <button 
+                            id="tabBtnReport" 
+                            onclick="switchTab('report')" 
+                            class="pb-3 text-sm font-bold border-b-2 border-medical-600 text-medical-800 transition-colors"
+                        >
+                            📊 Analysis Report
+                        </button>
+                        <button 
+                            id="tabBtnChat" 
+                            onclick="switchTab('chat')" 
+                            class="pb-3 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-600 transition-colors flex items-center gap-1.5"
+                        >
+                            💬 Interactive Chat
+                            <span id="chatNotificationCount" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-red-500 text-white font-black animate-pulse">NEW</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Area (Dynamic State Controller) -->
+                <div class="flex-grow p-6 flex flex-col overflow-y-auto max-h-[750px] custom-scrollbar" id="outputWrapper">
+                    
+                    <!-- TAB 1: REPORT COMPONENT CONTAINER -->
+                    <div id="tabContentReport" class="flex-grow flex flex-col">
+                        <!-- EMPTY STATE -->
+                        <div id="stateEmpty" class="flex-grow flex flex-col items-center justify-center text-center py-20">
+                            <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-400 mb-4 border border-slate-100">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-700 mb-1">Waiting for Analysis Data</h3>
+                            <p class="text-slate-400 text-xs max-w-sm leading-relaxed">
+                                Upload a PDF/text file or click a preset sample above, and tap "Analyze Clinical Data" to build your dynamic clinical wellness dashboard.
+                            </p>
+                        </div>
+
+                        <!-- LOADING STATE -->
+                        <div id="stateLoading" class="hidden flex-grow flex flex-col items-center justify-center py-20">
+                            <div class="relative mb-6">
+                                <!-- Inner Rotating Ring -->
+                                <div class="w-16 h-16 rounded-full border-4 border-slate-100 border-t-medical-600 animate-spin"></div>
+                                <!-- Pulse Effect -->
+                                <div class="absolute inset-0 w-16 h-16 rounded-full bg-medical-500/10 pulse-ring-effect"></div>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-700 mb-1">Processing Medical Files</h3>
+                            <p class="text-slate-400 text-xs max-w-xs text-center leading-relaxed" id="loadingStage">
+                                Extraction in progress...
+                            </p>
+                        </div>
+
+                        <!-- ERROR STATE -->
+                        <div id="stateError" class="hidden flex-grow flex flex-col items-center justify-center py-20 text-center">
+                            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4 border border-red-100">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-base font-bold text-red-800 mb-1">Analysis Unsuccessful</h3>
+                            <p id="errorMessageText" class="text-slate-500 text-xs max-w-md leading-relaxed px-4">
+                                There was an error communicating with the API. Please double-check your API Key and report format.
+                            </p>
+                            <button onclick="resetOutput()" class="mt-4 px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                                Return to Dashboard
+                            </button>
+                        </div>
+
+                        <!-- RESULTS STATE -->
+                        <div id="stateResults" class="hidden flex-grow flex flex-col space-y-6">
+                            <!-- Mini Alert Info -->
+                            <div class="bg-medical-50 border border-medical-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                                <span class="text-xs text-medical-800 font-semibold flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-medical-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Biomarker Strategy Loaded
+                                </span>
+                                <div class="flex gap-2">
+                                    <button onclick="switchTab('chat')" class="text-[11px] bg-medical-600 hover:bg-medical-700 text-white font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                        Ask follow-up questions 💬
+                                    </button>
+                                    <button onclick="window.print()" class="text-[11px] bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                        Print Report
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Main AI Output Target (Sanitized / Structured injection container) -->
+                            <article id="clinicalAIPort" class="prose prose-slate max-w-none text-sm leading-relaxed space-y-6 text-slate-700">
+                                <!-- Injected report content goes here -->
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: INTERACTIVE CHAT COMPONENT -->
+                    <div id="tabContentChat" class="hidden flex-grow flex flex-col">
+                        <!-- Chat Instructions & Panel -->
+                        <div class="flex-grow flex flex-col h-[520px] bg-slate-50 border border-slate-200/60 rounded-2xl overflow-hidden relative">
+                            
+                            <!-- Chat Area Container -->
+                            <div id="chatMessages" class="flex-grow p-4 overflow-y-auto space-y-4 custom-scrollbar">
+                                <!-- Default Chat Instruction Message -->
+                                <div class="flex items-start gap-2.5">
+                                    <div class="bg-medical-100 p-2 rounded-xl text-medical-800">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="flex flex-col w-full max-w-[85%] leading-1.5 p-3.5 border-slate-200 bg-white rounded-r-xl rounded-bl-xl shadow-xs">
+                                        <span class="text-xs font-bold text-slate-800 mb-1">Clinical Assistant</span>
+                                        <p class="text-xs text-slate-600 leading-relaxed">
+                                            Hello! Once you load or analyze a medical report on the left panel, I can answer your follow-up questions, break down specific metrics, or elaborate on nutritional protocols.
+                                        </p>
+                                        <div class="mt-3 flex flex-wrap gap-1.5" id="suggestedQuestionsContainer">
+                                            <button onclick="askPresetQuestion('Explain the abnormal biomarkers mentioned in this report.')" class="px-2.5 py-1 text-[10px] bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 rounded-md transition-colors text-left border border-slate-200">
+                                                🔍 Explain abnormal markers
+                                            </button>
+                                            <button onclick="askPresetQuestion('What nutrition or lifestyle habits will help improve these values?')" class="px-2.5 py-1 text-[10px] bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 rounded-md transition-colors text-left border border-slate-200">
+                                                🥗 Recommendations to improve metrics
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chat Loading Bar -->
+                            <div id="chatLoadingIndicator" class="hidden absolute bottom-14 left-4 right-4 bg-white/95 border border-slate-200 rounded-xl px-4 py-2.5 shadow-md flex items-center justify-between text-xs text-slate-600">
+                                <span class="flex items-center gap-2">
+                                    <svg class="animate-spin h-4 w-4 text-medical-600" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Synthesizing biological context...
+                                </span>
+                            </div>
+
+                            <!-- Chat Input Area -->
+                            <div class="bg-white border-t border-slate-200 p-3 flex gap-2">
+                                <input 
+                                    type="text" 
+                                    id="chatInput" 
+                                    placeholder="Ask a question about your medical results..." 
+                                    class="flex-grow text-xs px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-medical-600 focus:border-transparent transition-all"
+                                    onkeydown="if(event.key === 'Enter') sendChatMessage()"
+                                />
+                                <button 
+                                    id="sendChatBtn" 
+                                    onclick="sendChatMessage()" 
+                                    class="bg-medical-700 hover:bg-medical-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors"
+                                >
+                                    Send
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400">
+            &copy; 2026 BioSync Analytics. Utilizing advanced clinical generative engines. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Scripts: Business Logic, API, PDF Extractor, & Presets -->
+    <script>
+        // PDF.js global setup
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Preset Lab Reports (Hematology, Lipid, Thyroid)
+        const PRESETS = {
+            cbc: `PATIENT PROFILE: Male, 34 Years
+REPORT TYPE: Complete Blood Count (CBC) & Serum Levels
+DATE COMPLETED: 2026-05-14
+
+WBC Count: 6.4 x10^3/uL     (Normal Range: 4.5 - 11.0)
+RBC Count: 4.12 x10^6/uL    (Normal Range: 4.30 - 5.90) LOW
+Hemoglobin: 12.8 g/dL       (Normal Range: 13.5 - 17.5) LOW
+Hematocrit: 37.8 %          (Normal Range: 41.0 - 50.0) LOW
+MCV: 78.4 fL                (Normal Range: 80.0 - 100.0) LOW
+MCH: 25.1 pg                (Normal Range: 27.0 - 33.0) LOW
+Platelet Count: 284 x10^3/uL (Normal Range: 150 - 450)
+
+Iron Serum: 41 mcg/dL       (Normal Range: 50 - 180) LOW
+Ferritin: 14 ng/mL          (Normal Range: 30 - 400) LOW
+Vitamin B12: 380 pg/mL      (Normal Range: 200 - 900)`,
+
+            lipid: `PATIENT PROFILE: Female, 48 Years
+REPORT TYPE: Comprehensive Metabolic & Lipid Bio-Marker Panel
+DATE COMPLETED: 2026-06-02
+
+Total Cholesterol: 242 mg/dL   (Normal Range: <200) HIGH
+HDL Cholesterol: 41 mg/dL       (Normal Range: >50) LOW
+LDL Cholesterol: 164 mg/dL      (Normal Range: <100) HIGH
+Triglycerides: 185 mg/dL        (Normal Range: <150) HIGH
+
+Fasting Glucose: 104 mg/dL      (Normal Range: 70 - 99) HIGH
+Hemoglobin A1c: 5.8 %           (Normal Range: <5.7% - Prediabetes range: 5.7-6.4%) HIGH
+High-Sensitivity CRP: 3.2 mg/L  (Normal Range: <1.0) HIGH`,
+
+            thyroid: `PATIENT PROFILE: Female, 29 Years
+REPORT TYPE: Endocrine / Thyroid Hormone Assay
+DATE COMPLETED: 2026-06-18
+
+TSH: 4.85 uIU/mL             (Normal Range: 0.40 - 4.10) HIGH
+Free T4 (Thyroxine): 0.78 ng/dL (Normal Range: 0.80 - 1.80) LOW
+Free T3 (Triiodothyronine): 2.1 pg/mL (Normal Range: 2.3 - 4.2) LOW
+
+25-Hydroxy Vitamin D: 18.4 ng/mL (Normal Range: 30.0 - 100.0) LOW
+Cortisol (AM Assay): 19.8 mcg/dL (Normal Range: 6.0 - 23.0)
+Magnesium: 1.6 mg/dL         (Normal Range: 1.7 - 2.2) LOW`
+        };
+
+        // Integrated API Key
+        const apiKey = "AQ.Ab8RN6Jp1YZMuroZRuJfWZ3vS4dXKTYO5ah6MkzIpnULGvp66g"; 
+
+        // App States
+        let chatHistory = [];
+        let extractedTextContext = "";
+
+        // Check for pre-existing API Key on load
+        window.addEventListener('DOMContentLoaded', () => {
+            if (apiKey && apiKey.trim() !== "") {
+                const apiInput = document.getElementById('apiKey');
+                apiInput.value = apiKey;
+                apiInput.placeholder = "🔑 Integrated Key Active";
+                apiInput.disabled = true; // Protect pre-set key but let them know it's integrated
+                apiInput.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+            }
+        });
+
+        // Populate preset panels into text area
+        function loadPreset(key) {
+            clearUploadedFile();
+            const reportArea = document.getElementById('medicalReport');
+            if (PRESETS[key]) {
+                reportArea.value = PRESETS[key];
+                // Visual feedback highlight
+                reportArea.classList.add('bg-medical-50');
+                setTimeout(() => {
+                    reportArea.classList.remove('bg-medical-50');
+                }, 300);
+            }
+        }
+
+        // UI Tabs Controller
+        function switchTab(tabName) {
+            const tabBtnReport = document.getElementById('tabBtnReport');
+            const tabBtnChat = document.getElementById('tabBtnChat');
+            const tabContentReport = document.getElementById('tabContentReport');
+            const tabContentChat = document.getElementById('tabContentChat');
+
+            if (tabName === 'report') {
+                tabBtnReport.className = "pb-3 text-sm font-bold border-b-2 border-medical-600 text-medical-800 transition-colors";
+                tabBtnChat.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-600 transition-colors flex items-center gap-1.5";
+                tabContentReport.classList.remove('hidden');
+                tabContentChat.classList.add('hidden');
+            } else if (tabName === 'chat') {
+                tabBtnChat.className = "pb-3 text-sm font-bold border-b-2 border-medical-600 text-medical-800 transition-colors flex items-center gap-1.5";
+                tabBtnReport.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-600 transition-colors";
+                tabContentReport.classList.add('hidden');
+                tabContentChat.classList.remove('hidden');
+                
+                // Hide chat notification once visited
+                document.getElementById('chatNotificationCount').classList.add('hidden');
+            }
+        }
+
+        // File Selection/Drop Handlers
+        async function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            await processIncomingFile(file);
+        }
+
+        // Drag & Drop Configuration
+        const dropZone = document.getElementById('dropZone');
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-medical-600', 'bg-medical-50/50');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-medical-600', 'bg-medical-50/50');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', async (e) => {
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                await processIncomingFile(file);
+            }
+        });
+
+        async function processIncomingFile(file) {
+            const badge = document.getElementById('fileUploadBadge');
+            const badgeName = document.getElementById('uploadedFileName');
+            const reportArea = document.getElementById('medicalReport');
+
+            badgeName.innerText = file.name;
+            badge.classList.remove('hidden');
+            reportArea.value = "Reading document. Processing raw dataset...";
+
+            try {
+                let extractedText = "";
+                if (file.type === "application/pdf") {
+                    extractedText = await parsePdfText(file);
+                } else {
+                    extractedText = await file.text();
+                }
+
+                if (extractedText.trim().length === 0) {
+                    throw new Error("Empty text. Ensure the PDF isn't a locked image scanner format.");
+                }
+
+                reportArea.value = extractedText;
+            } catch (err) {
+                reportArea.value = "";
+                showUIBannerError("Failed to parse document: " + err.message);
+                clearUploadedFile();
+            }
+        }
+
+        function clearUploadedFile() {
+            document.getElementById('fileInput').value = "";
+            document.getElementById('fileUploadBadge').classList.add('hidden');
+        }
+
+        // Client Side PDF Text Extractor utilizing pdf.js
+        async function parsePdfText(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+            const pdf = await loadingTask.promise;
+            let extractedContent = "";
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+                const textItems = textContent.items.map(item => item.str).join(" ");
+                extractedContent += `[Page ${pageNum}] \n` + textItems + "\n\n";
+            }
+            return extractedContent;
+        }
+
+        function showUIBannerError(message) {
+            setUIState('Error', message);
+        }
+
+        // State control utilities
+        function setUIState(state, message = "") {
+            const states = ['Empty', 'Loading', 'Error', 'Results'];
+            states.forEach(s => {
+                document.getElementById(`state${s}`).classList.add('hidden');
+            });
+            document.getElementById(`state${state}`).classList.remove('hidden');
+
+            const statusIndicator = document.getElementById('statusIndicator');
+            if (state === 'Empty') {
+                statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-slate-300";
+            } else if (state === 'Loading') {
+                statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+                if (message) document.getElementById('loadingStage').innerText = message;
+            } else if (state === 'Error') {
+                statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                if (message) document.getElementById('errorMessageText').innerText = message;
+            } else if (state === 'Results') {
+                statusIndicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+            }
+        }
+
+        function resetOutput() {
+            setUIState('Empty');
+            document.getElementById('reportTimestamp').innerText = "Ready for input";
+            chatHistory = [];
+            extractedTextContext = "";
+            document.getElementById('chatMessages').innerHTML = "";
+        }
+
+        // Exponential backoff fetch retry handler
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    
+                    if (response.status === 429 || response.status >= 500) {
+                        if (attempt === maxRetries - 1) {
+                            throw new Error(`API returned persistent error status: ${response.status}`);
+                        }
+                    } else {
+                        const errData = await response.json().catch(() => ({}));
+                        const errMsg = errData.error?.message || `HTTP Status: ${response.status}`;
+                        throw new Error(errMsg);
+                    }
+                } catch (error) {
+                    if (attempt === maxRetries - 1) throw error;
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2; 
+            }
+        }
+
+        // Analyze Data Action
+        async function analyzeMedicalData() {
+            const reportData = document.getElementById('medicalReport').value.trim();
+            const userInsertedKey = document.getElementById('apiKey').value.trim();
+            const analyzeBtn = document.getElementById('analyzeBtn');
+
+            if (!reportData) {
+                setUIState('Error', "Please enter, load a sample, or upload a medical document first.");
+                return;
+            }
+
+            const activeKey = userInsertedKey || apiKey;
+            if (!activeKey) {
+                setUIState('Error', "A valid Gemini API Key is required to run the analysis.");
+                return;
+            }
+
+            // Lock Context to Global state for the chat mode later
+            extractedTextContext = reportData;
+            chatHistory = []; // Reset chat memory for the new report
+
+            // Set loading indicators
+            setUIState('Loading', "Initiating diagnostic text mining extraction...");
+            analyzeBtn.disabled = true;
+            analyzeBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            const loadingPhases = [
+                "Deconstructing document layers & text segments...",
+                "Decoding physiological indices and clinical baselines...",
+                "Compiling biological optimization strategies...",
+                "Formulating safe, scientific action steps..."
+            ];
+
+            let stageIndex = 0;
+            const stageInterval = setInterval(() => {
+                if (stageIndex < loadingPhases.length) {
+                    document.getElementById('loadingStage').innerText = loadingPhases[stageIndex];
+                    stageIndex++;
+                }
+            }, 1800);
+
+            // System instructions for formatted analytics
+            const systemPrompt = `You are a clinical biological health optimization specialist. Your job is to take raw, unstructured, or structured lab medical results and output a deeply personalized, scientifically backed wellness, lifestyle, and exercise optimization plan.
+
+You must only output clean, semantic HTML directly using tags such as h2, h3, h4, p, ul, ol, li, strong, table, thead, tbody, tr, th, td.
+IMPORTANT: Do NOT wrap your output in markdown code blocks (like \`\`\`html ... \`\`\`). Output raw html code only. Do not provide a <html>, <head> or <body> layout wrapper. Only provide the body tags directly to render clean inside an article block.
+
+Format your output EXACTLY into the following 5 distinct structural sections, each containing clear, actionable, scientific insights:
+
+1. Plain-English Summary
+Translate all the lab tests, metrics, and biomarkers. Explain what they mean and note which values are out of optimal healthy ranges (not just clinical pathology ranges) and what the biological implications are in a compassionate, accessible tone.
+
+2. Nutrition Guidelines
+Provide target macronutrient profiles, caloric positioning, metabolic considerations, and specific biological functional foods (e.g. foods high in iron, polyphenols, fibers, healthy fats etc.) mapped directly to correcting or enhancing their biomarkers.
+
+3. Optimized Supplement Timings
+Build a custom daily supplement plan. Group suggestions clearly by timing (e.g., Morning, Afternoon, Evening, with/without food) pointing out specific bioavailable forms (e.g. Magnesium Glycinate instead of Oxide) and exact physiological logic for why it's there.
+
+4. Targeted Exercise Protocols
+Formulate tailored, low/high-impact training guidelines based on the patient's state (e.g., cardiovascular suggestions, resistance load frequency, mobility protocols, or heart rate zone targets). Keep in mind any energy limitations from low iron or thyroid issues if visible in report.
+
+5. Sleep Optimization Strategies
+Outline behavioral hygiene, bedroom environmental settings, specific circadian cues, and non-habit forming supplements/infusions designed to promote deep and REM sleep structure.
+
+CRITICAL TONE & SECURITY REQUIREMENT: Provide the biological logic for all suggestions. Incorporate a respectful, educational tone. Remind the user prominently at the beginning or end that this document is for cognitive bio-harmonizing and educational value, and that adjusting medical regimens requires validation with their clinical care team.`;
+
+            const requestPayload = {
+                contents: [{ parts: [{ text: `Here is the clinical lab data to analyze and optimize:\n\n${reportData}` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            // Using the streamlined Gemini 2.5 Flash Endpoint
+            const endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${activeKey}`;
+
+            try {
+                const response = await fetchWithRetry(endpointUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestPayload)
+                });
+
+                const rawResultData = await response.json();
+                const textOutput = rawResultData.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!textOutput) {
+                    throw new Error("No response output detected. Confirm content readability or API permissions.");
+                }
+
+                // Inject analytical report
+                document.getElementById('clinicalAIPort').innerHTML = cleanHTMLFormatting(textOutput);
+                
+                // Update timestamp
+                const options = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                document.getElementById('reportTimestamp').innerText = `Report Built ${new Date().toLocaleDateString('en-US', options)}`;
+
+                // Reset and populate Chat tab with fresh greeting
+                resetChatConsole();
+
+                setUIState('Results');
+                
+                // Notify user that they can now talk to the report
+                document.getElementById('chatNotificationCount').classList.remove('hidden');
+
+            } catch (err) {
+                let helpfulMessage = err.message;
+                if (err.message.includes('API key not valid')) {
+                    helpfulMessage = "Your Gemini API Key is invalid. Please double check the credentials in the configuration panel.";
+                } else if (err.message.includes('quota exceeded') || err.message.includes('429')) {
+                    helpfulMessage = "Your API Key has hit rate limits or quota boundaries. Please wait a short moment before retrying.";
+                }
+                setUIState('Error', helpfulMessage);
+            } finally {
+                clearInterval(stageInterval);
+                analyzeBtn.disabled = false;
+                analyzeBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        // Talk to Document (Chat Workflow)
+        async function sendChatMessage() {
+            const inputField = document.getElementById('chatInput');
+            const query = inputField.value.trim();
+            const userInsertedKey = document.getElementById('apiKey').value.trim();
+
+            if (!query) return;
+
+            const activeKey = userInsertedKey || apiKey;
+            if (!activeKey) {
+                appendChatMessage("system-error", "Provide your Gemini API key in the configuration panel on the left to activate chat services.");
+                return;
+            }
+
+            if (!extractedTextContext) {
+                appendChatMessage("system-error", "Please analyze or upload a medical report first before starting an interactive session.");
+                return;
+            }
+
+            // Append User Question to local chat layout
+            appendChatMessage("user", query);
+            inputField.value = ""; // Clear input immediately
+
+            // Show Chat Loading
+            const loader = document.getElementById('chatLoadingIndicator');
+            loader.classList.remove('hidden');
+
+            // Format previous chat history structure matching Gemini REST schema
+            const formattedHistory = chatHistory.map(item => ({
+                role: item.role === 'user' ? 'user' : 'model',
+                parts: [{ text: item.text }]
+            }));
+
+            // Append current query
+            formattedHistory.push({
+                role: 'user',
+                parts: [{ text: query }]
+            });
+
+            const chatSystemInstructions = `You are an expert clinical medical interpreter and health bio-optimization companion. 
+You are speaking directly with a user who uploaded their lab values or medical records.
+
+You have total access to their uploaded health records:
+----------
+${extractedTextContext}
+----------
+
+Your duties:
+1. Provide accurate, deeply contextual explanations to any questions they have.
+2. Directly reference their biomarker levels if applicable to back up your claims.
+3. Keep answers highly professional, scientific, but digestible in simple English.
+4. If a question is entirely unrelated to health, clinical values, or wellness, gently redirect the user back to discussing their medical document context.
+5. ALWAYS maintain clinical safety bounds. Never formulate diagnosis claims. Keep a supportive, informational tone.`;
+
+            const payload = {
+                contents: formattedHistory,
+                systemInstruction: {
+                    parts: [{ text: chatSystemInstructions }]
+                }
+            };
+
+            const endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${activeKey}`;
+
+            try {
+                const response = await fetchWithRetry(endpointUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!replyText) {
+                    throw new Error("No text response. Please refine your query.");
+                }
+
+                // Save to context history
+                chatHistory.push({ role: 'user', text: query });
+                chatHistory.push({ role: 'assistant', text: replyText });
+
+                // Append assistant reply bubble
+                appendChatMessage("assistant", replyText);
+
+            } catch (err) {
+                appendChatMessage("system-error", `Communication error: ${err.message}`);
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        // Append Dialogue Bubbles helper
+        function appendChatMessage(sender, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const container = document.createElement('div');
+            container.className = "flex items-start gap-2.5";
+
+            let senderLabel = "Clinical Assistant";
+            let bgClass = "bg-white border-slate-200 text-slate-700 shadow-xs";
+            let iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>`;
+            let avatarColor = "bg-medical-100 text-medical-800";
+
+            if (sender === 'user') {
+                senderLabel = "You";
+                bgClass = "bg-medical-600 text-white shadow-xs";
+                iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>`;
+                avatarColor = "bg-medical-800 text-white";
+                container.classList.add('justify-end');
+            } else if (sender === 'system-error') {
+                senderLabel = "System Notification";
+                bgClass = "bg-red-50 border-red-200 text-red-800";
+                iconSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                avatarColor = "bg-red-200 text-red-900";
+            }
+
+            container.innerHTML = `
+                ${sender === 'user' ? '' : `
+                <div class="${avatarColor} p-2 rounded-xl">
+                    ${iconSvg}
+                </div>`}
+                <div class="flex flex-col w-full max-w-[85%] leading-1.5 p-3.5 rounded-xl ${bgClass}">
+                    <span class="text-[10px] font-bold uppercase tracking-wider mb-1 opacity-80">${senderLabel}</span>
+                    <p class="text-xs leading-relaxed whitespace-pre-line">${text}</p>
+                </div>
+                ${sender === 'user' ? `
+                <div class="${avatarColor} p-2 rounded-xl">
+                    ${iconSvg}
+                </div>` : ''}
+            `;
+
+            chatMessages.appendChild(container);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Reset chat panel values on fresh upload/analyzation
+        function resetChatConsole() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <div class="bg-medical-100 p-2 rounded-xl text-medical-800">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col w-full max-w-[85%] leading-1.5 p-3.5 border-slate-200 bg-white rounded-xl shadow-xs">
+                        <span class="text-xs font-bold text-slate-800 mb-1">Clinical Assistant</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            A fresh medical report context has been loaded! I have prepared your health summary and biological optimization schedule. Ask me any follow-up questions about this context now.
+                        </p>
+                        <div class="mt-3 flex flex-col gap-1.5" id="suggestedQuestionsContainer">
+                            <button onclick="askPresetQuestion('Explain the abnormal biomarkers mentioned in this report.')" class="px-2.5 py-1 text-[10px] bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 rounded-md transition-colors text-left border border-slate-200">
+                                🔍 Explain abnormal markers
+                            </button>
+                            <button onclick="askPresetQuestion('What specific foods or vitamins should I target first?')" class="px-2.5 py-1 text-[10px] bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 rounded-md transition-colors text-left border border-slate-200">
+                                🥗 Specific recommended foods/micronutrients
+                            </button>
+                            <button onclick="askPresetQuestion('Outline a suggested sample daily timeline incorporating the exercise and sleep guidelines from this report.')" class="px-2.5 py-1 text-[10px] bg-slate-100 hover:bg-medical-50 hover:text-medical-700 text-slate-600 rounded-md transition-colors text-left border border-slate-200">
+                                📅 Outline a daily schedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.scrollTop = 0;
+        }
+
+        // Trigger automatic conversational presets
+        function askPresetQuestion(text) {
+            document.getElementById('chatInput').value = text;
+            sendChatMessage();
+        }
+
+        // Parser fallback cleanup 
+        function cleanHTMLFormatting(htmlText) {
+            let processedText = htmlText.trim();
+            if (processedText.startsWith("```html")) {
+                processedText = processedText.slice(7);
+            } else if (processedText.startsWith("```")) {
+                processedText = processedText.slice(3);
+            }
+            if (processedText.endsWith("```")) {
+                processedText = processedText.slice(0, -3);
+            }
+            return processedText.trim();
+        }
+    </script>
+</body>
+</html>
